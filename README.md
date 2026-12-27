@@ -1,47 +1,21 @@
-# Nordic Energy Imbalance Forecasting
+# Forecasting electricity imbalance in southern Norway
 
-Deep learning model for forecasting tertiary reserve needs (mFRR) in the Nordic energy market. The model predicts the remaining power grid imbalance after day-ahead and intra-day markets are cleared, using production plans and historical imbalance data for the **NO1 bidding zone** (Southern Norway).
+How much imbalance remains after trading closes? These notebooks use historical imbalances and scheduled production and consumption in the NO1 bidding zone to forecast the residual imbalance that grid operators need to manage.
 
-This type of system is currently under development for the **Automated Nordic mFRR Energy Activation Market**.
+![One forecast example from the original experiment](results/normal/test1.png)
 
-## Problem
+[More examples](results/normal/) · [Training curves](results/epochs.png) · [Original problem statement](report.pdf)
 
-After energy is traded on the day-ahead and intra-day markets, there is always a residual imbalance between supply and demand. Transmission System Operators (TSOs) activate **manual Frequency Restoration Reserves (mFRR)** to cover this gap. Accurate forecasting of this imbalance enables better reserve planning and reduces balancing costs.
+## Running the notebooks
 
-## Approach
+Start Jupyter in the repository root. The notebooks use TensorFlow and Keras. A starting environment for the older APIs is Python 3.10 with the following packages.
 
-1. **Feature engineering** (`preprocessing.ipynb`) — construct multivariate input features from raw grid data:
-   - Estimated imbalances from the recent past
-   - Historical and future production/consumption plans
-   - Temporal features
-
-2. **Deep learning model** (`model.ipynb`) — train and evaluate a neural network for multi-step imbalance forecasting
-
-3. **Analysis** (`report.pdf`) — detailed report with methodology, experiments, and results
-
-## Project Structure
-
-```
-energy-imbalance-forecasting/
-├── preprocessing.ipynb    # Feature engineering from raw grid data
-├── model.ipynb            # Model training and evaluation
-├── report.pdf             # Full project report
-├── datasets/              # NO1 bidding zone data
-│   ├── no1_train.csv      # Raw training data
-│   ├── no1_validation.csv # Raw validation data
-│   ├── new_train.csv      # Preprocessed training set
-│   └── new_val.csv        # Preprocessed validation set
-└── results/               # Training curves and evaluation plots
+```sh
+python -m pip install jupyterlab "tensorflow==2.15.*" "numpy<2" "pandas<2" matplotlib seaborn tqdm plotly scipy scikit-learn csaps optuna
+jupyter lab
 ```
 
-## Data
+1. Run [preprocessing.ipynb](preprocessing.ipynb) on the raw NO1 files in [datasets](datasets/). It writes `new_train_altered.csv` and `new_val_altered.csv`. The two similarly named CSVs without the suffix are separate exports.
+2. Run [model.ipynb](model.ipynb) to build the sequences, tune the network with Optuna and train the model. The checkpoint callback saves `multivariate_lstm.h5` locally. Train before running the evaluation cells.
 
-Real-world grid data from the **NO1 bidding zone** (Southern Norway), including:
-- Production plans (scheduled generation)
-- Consumption forecasts
-- Historical imbalance measurements
-- Market clearing data
-
-## Tech Stack
-
-Python · PyTorch · pandas · NumPy · Matplotlib · scikit-learn
+The plots above come from the original experiments. Running the notebooks can replace the plots, so use a fresh checkout for comparisons. The original Colab environment and weights are not included.
